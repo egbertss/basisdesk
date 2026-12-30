@@ -10,6 +10,28 @@ trade can lose in a day, next to holding Bitcoin alone.
 
 *Invented prices, from `python3 -m basisdesk --demo`.*
 
+## What I found
+
+I ran it on 30 December 2026, with 365 days of funding history.
+
+- The trade made money but paid less than a US Treasury bill. The future expiring in December 2027
+  earned a large account 3.95% after fees. One-year Treasuries yielded
+  [4.77%](https://www.federalreserve.gov/releases/h15/) on 24 December.
+- Fees decide who can do it. A small account needs a premium of about 1.67% to break even, so only
+  the three longest futures paid. A large account made money on six of the twelve.
+- Selling the perpetual earned 1.52% in funding over the year. After fees that left 1.25% for a
+  large account and a loss of 0.15% for a small one.
+- The hedge took out nearly all of Bitcoin's price risk. These are losses, before fees:
+
+| | Hedged trade | Bitcoin alone |
+| --- | --- | --- |
+| Value at risk, 95%, one day | 0.04% | 3.89% |
+| Expected shortfall, 95%, one day | 0.07% | 6.27% |
+| Worst day | 0.32% | 13.99% |
+| Maximum drawdown | 0.73% | 55.62% |
+
+These figures do not include the risk that an exchange fails.
+
 ## The trade
 
 Bitcoin futures often trade above the spot price. You can buy Bitcoin today, sell the future at

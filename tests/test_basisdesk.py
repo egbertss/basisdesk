@@ -95,6 +95,22 @@ def fake_get(url, params):
                        range(params["start_timestamp"], params["end_timestamp"] + 1, HOUR)]}
 
 
+def test_too_many_requests_waits_and_tries_again(monkeypatch):
+    calls, waited = [], []
+
+    def get(url, params, timeout):
+        calls.append(url)
+        response = data.requests.Response()
+        response.status_code = 429 if len(calls) < 3 else 200
+        response._content = b'{"ok": 1}'
+        return response
+
+    monkeypatch.setattr(data.requests, "get", get)
+    monkeypatch.setattr(data.time, "sleep", waited.append)
+    assert data._get("https://example.com", {}) == {"ok": 1}
+    assert len(calls) == 3 and 2 in waited and 5 in waited
+
+
 def test_funding_pieces_do_not_overlap(monkeypatch):
     monkeypatch.setattr(data, "_get", fake_get)
     rows, index, expected = data.funding_history(60)

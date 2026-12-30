@@ -10,6 +10,8 @@ DERIBIT = "https://www.deribit.com/api/v2/public/"
 KRAKEN = "https://api.kraken.com/0/public/Ticker"
 HOUR_MS = 3600 * 1000
 CHUNK_HOURS = 24 * 25  # funding history is requested in 25-day pieces
+PAUSE = 0.25  # seconds before each request
+WAITS = (2, 5, 10, 20, 30)  # seconds to wait after a 'too many requests' answer
 
 
 class DataError(Exception):
@@ -18,7 +20,13 @@ class DataError(Exception):
 
 def _get(url, params):
     try:
-        response = requests.get(url, params=params, timeout=20)
+        for wait in WAITS + (None,):
+            time.sleep(PAUSE)
+            response = requests.get(url, params=params, timeout=20)
+            if response.status_code != 429 or wait is None:
+                break
+            print("The exchange asked for a pause. Trying again in {} seconds.".format(wait))
+            time.sleep(wait)
         response.raise_for_status()
         return response.json()
     except (requests.RequestException, ValueError) as err:
